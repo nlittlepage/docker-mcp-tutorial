@@ -35,8 +35,9 @@ docker build -t dice-mcp-server .
 
 ## 📚 What's Included
 
-### 🎲 **Complete Working Example**
+### 🎲 **Complete Working Examples**
 - **Dice Roller** - Fun D&D dice rolling MCP server with all files ready to run
+- **Kali Security** - Kali Linux security tools (nmap, nikto, sqlmap, wpscan, dirb, OWASP ZAP, searchsploit) wrapped as MCP tools, with input sanitization and scope controls (authorized testing only)
 
 ### 🛠️ **MCP Builder Prompt**
 NetworkChuck's custom prompt that generates complete MCP servers from simple descriptions. Just describe what you want, and it creates everything!
@@ -54,8 +55,9 @@ Every tool, link, and resource mentioned in the video, organized and ready to us
 
 ```
 docker-mcp-tutorial/
-├── examples/                    # Complete working MCP server
-│   └── dice-roller/            # D&D dice rolling server
+├── examples/                    # Complete working MCP servers
+│   ├── dice-roller/            # D&D dice rolling server
+│   └── kali-security/          # Kali Linux security tools server
 ├── mcp-builder-prompt/         # AI prompt to generate MCP servers
 ├── quick-start/               # Get running in 5 minutes
 ├── docs/                      # Detailed documentation
@@ -120,7 +122,7 @@ Use the OpenWeather API"
 
 The AI will generate all files needed: Dockerfile, Python server, configuration, and installation instructions!
 
-## 🎮 Example Server Included
+## 🎮 Example Servers Included
 
 ### 🎲 Dice Roller
 Perfect for D&D and tabletop gaming:
@@ -129,7 +131,15 @@ Perfect for D&D and tabletop gaming:
 - Advantage/disadvantage rolls
 - Skill checks against DC
 
-**Note:** The video also demonstrates building Toggl Timer and Kali Linux MCP servers. Use the MCP Builder Prompt to create these or any other server you can imagine!
+### 🛡️ Kali Security
+A Dockerized Kali Linux server exposing common security tools as MCP tools:
+- `run_nmap`, `run_nikto`, `run_sqlmap`, `run_wpscan`, `run_dirb`, `run_zap_baseline`, `run_searchsploit`
+- Runs non-root with validated, shell-free inputs and argument-injection protection
+- Optional `KALI_ALLOWED_TARGETS` scope allowlist to pin scans to your engagement
+
+> ⚠️ **Authorized use only.** Only scan systems you own or have explicit written permission to test. See [`examples/kali-security/README.md`](examples/kali-security/README.md).
+
+**Note:** The video also demonstrates building a Toggl Timer MCP server. Use the MCP Builder Prompt to create that or any other server you can imagine!
 
 ## 🔧 Docker MCP Gateway
 

@@ -1,0 +1,137 @@
+================================================================
+  Kali Security MCP Server — Installation Instructions
+================================================================
+
+AUTHORIZED USE ONLY. Only scan systems you own or have explicit
+written permission to test. Set KALI_ALLOWED_TARGETS to your scope.
+
+----------------------------------------------------------------
+Step 1: Build the Docker image
+----------------------------------------------------------------
+  cd examples/kali-security
+  docker build -t kali-security-mcp-server .
+
+Note: this is a large image (Kali + OWASP ZAP/Java). Expect a
+multi-minute build and 1 GB+ on disk.
+
+----------------------------------------------------------------
+Step 2 (optional): Set up secrets
+----------------------------------------------------------------
+Only WPScan needs a secret, and only for vulnerability data.
+
+  docker mcp secret set WPSCAN_API_TOKEN="your-token-here"
+  docker mcp secret list
+
+----------------------------------------------------------------
+Step 3: Create / edit the custom catalog
+----------------------------------------------------------------
+  mkdir -p ~/.docker/mcp/catalogs
+  nano ~/.docker/mcp/catalogs/custom.yaml
+
+Add this entry under the "registry:" key:
+
+version: 2
+name: custom
+displayName: Custom MCP Servers
+registry:
+  kali-security:
+    description: "Kali Linux security tools (nmap, nikto, sqlmap, wpscan, dirb, OWASP ZAP, searchsploit) for authorized testing"
+    title: "Kali Security"
+    type: server
+    dateAdded: "2026-12-14T00:00:00Z"
+    image: kali-security-mcp-server:latest
+    ref: ""
+    readme: ""
+    toolsUrl: ""
+    source: ""
+    upstream: ""
+    icon: ""
+    tools:
+      - name: run_nmap
+      - name: run_nikto
+      - name: run_sqlmap
+      - name: run_wpscan
+      - name: run_dirb
+      - name: run_zap_baseline
+      - name: run_searchsploit
+    secrets:
+      - name: WPSCAN_API_TOKEN
+        env: WPSCAN_API_TOKEN
+        example: "abcdef0123456789"
+    env:
+      - name: KALI_ALLOWED_TARGETS
+        value: ""          # e.g. "example.com,10.0.0.0/24"
+      - name: KALI_CMD_TIMEOUT
+        value: "300"
+      - name: KALI_MAX_OUTPUT_CHARS
+        value: "10000"
+    metadata:
+      category: integration
+      tags:
+        - security
+        - pentesting
+        - kali
+      license: MIT
+      owner: local
+
+----------------------------------------------------------------
+Step 4: Register the server
+----------------------------------------------------------------
+  nano ~/.docker/mcp/registry.yaml
+
+Add under the existing "registry:" key (NOT at the root):
+
+registry:
+  # ... existing servers ...
+  kali-security:
+    ref: ""
+
+----------------------------------------------------------------
+Step 5: Point your MCP client at the custom catalog
+----------------------------------------------------------------
+Claude Desktop config location:
+  - macOS:   ~/Library/Application Support/Claude/claude_desktop_config.json
+  - Windows: %APPDATA%\Claude\claude_desktop_config.json
+  - Linux:   ~/.config/Claude/claude_desktop_config.json
+
+Make sure the gateway args include the custom catalog, e.g.:
+
+{
+  "mcpServers": {
+    "mcp-toolkit-gateway": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-v", "/var/run/docker.sock:/var/run/docker.sock",
+        "-v", "[YOUR_HOME]/.docker/mcp:/mcp",
+        "docker/mcp-gateway",
+        "--catalog=/mcp/catalogs/docker-mcp.yaml",
+        "--catalog=/mcp/catalogs/custom.yaml",
+        "--registry=/mcp/registry.yaml"
+      ]
+    }
+  }
+}
+
+----------------------------------------------------------------
+Step 6: Restart the client
+----------------------------------------------------------------
+Restart Claude Desktop (or your MCP client) and the seven Kali
+tools should appear.
+
+----------------------------------------------------------------
+nmap SYN scans and capabilities
+----------------------------------------------------------------
+The default "connect" scan runs unprivileged and needs no extra
+capabilities. For scan_type="syn", the container must be granted
+raw-socket capabilities. If you run the image directly:
+
+  docker run -i --rm --cap-add=NET_RAW --cap-add=NET_ADMIN \
+    -e KALI_ALLOWED_TARGETS="scanme.nmap.org" \
+    kali-security-mcp-server
+
+----------------------------------------------------------------
+Quick local smoke test (without the gateway)
+----------------------------------------------------------------
+  docker run -i --rm kali-security-mcp-server
+(The server waits for MCP JSON-RPC on stdin; Ctrl-C to exit.)
